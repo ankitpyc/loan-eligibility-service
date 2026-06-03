@@ -7,9 +7,12 @@ import in.rbihub.lending.domain.RiskBand;
 import in.rbihub.lending.dto.ApplicantDto;
 import in.rbihub.lending.dto.LoanApplicationRequest;
 import in.rbihub.lending.dto.LoanDto;
+import in.rbihub.lending.repository.LoanApplicationRecord;
+import in.rbihub.lending.repository.LoanApplicationRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,22 +25,31 @@ public class LoanApplicationService {
     private final EmiCalculator emiCalculator;
     private final EligibilityRuleEngine eligibilityRuleEngine;
     private final OfferGenerator offerGenerator;
+    private final LoanApplicationRepository repository;
 
     public LoanApplicationService(
             RiskBandClassifier riskBandClassifier,
             InterestRateCalculator interestRateCalculator,
             EmiCalculator emiCalculator,
             EligibilityRuleEngine eligibilityRuleEngine,
-            OfferGenerator offerGenerator
+            OfferGenerator offerGenerator,
+            LoanApplicationRepository repository
     ) {
         this.riskBandClassifier = riskBandClassifier;
         this.interestRateCalculator = interestRateCalculator;
         this.emiCalculator = emiCalculator;
         this.eligibilityRuleEngine = eligibilityRuleEngine;
         this.offerGenerator = offerGenerator;
+        this.repository = repository;
     }
 
     public Decision evaluate(LoanApplicationRequest request) {
+        Decision decision = decide(request);
+        repository.save(LoanApplicationRecord.from(request, decision, Instant.now()));
+        return decision;
+    }
+
+    private Decision decide(LoanApplicationRequest request) {
         ApplicantDto applicant = request.applicant();
         LoanDto loan = request.loan();
         UUID applicationId = UUID.randomUUID();
