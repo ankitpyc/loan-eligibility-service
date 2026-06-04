@@ -4,19 +4,17 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.math.RoundingMode;
 
 @Component
 public class EmiCalculator {
 
-    private static final int RESULT_SCALE = 2;
     private static final MathContext INTERNAL = MathContext.DECIMAL64;
     private static final BigDecimal MONTHS_PER_YEAR = BigDecimal.valueOf(12);
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     public BigDecimal compute(BigDecimal principal, BigDecimal annualRatePercent, int tenureMonths) {
         if (annualRatePercent.signum() == 0) {
-            return principal.divide(BigDecimal.valueOf(tenureMonths), RESULT_SCALE, RoundingMode.HALF_UP);
+            return principal.divide(BigDecimal.valueOf(tenureMonths), Money.SCALE, Money.ROUNDING);
         }
 
         BigDecimal monthlyRate = annualRatePercent
@@ -31,6 +29,6 @@ public class EmiCalculator {
 
         return numerator
                 .divide(denominator, INTERNAL)
-                .setScale(RESULT_SCALE, RoundingMode.HALF_UP);
+                .setScale(Money.SCALE, Money.ROUNDING);
     }
 }

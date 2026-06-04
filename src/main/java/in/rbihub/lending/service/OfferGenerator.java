@@ -4,14 +4,12 @@ import in.rbihub.lending.domain.Offer;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.Optional;
 
 @Component
 public class OfferGenerator {
 
     private static final BigDecimal MAX_OFFER_EMI_FRACTION = new BigDecimal("0.50");
-    private static final int MONEY_SCALE = 2;
 
     public Optional<Offer> generateIfAffordable(
             BigDecimal interestRate,
@@ -23,7 +21,7 @@ public class OfferGenerator {
             return Optional.empty();
         }
         BigDecimal totalPayable = emi.multiply(BigDecimal.valueOf(tenureMonths))
-                .setScale(MONEY_SCALE, RoundingMode.HALF_UP);
+                .setScale(Money.SCALE, Money.ROUNDING);
         return Optional.of(new Offer(interestRate, tenureMonths, emi, totalPayable));
     }
 }
