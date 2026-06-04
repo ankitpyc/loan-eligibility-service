@@ -10,6 +10,7 @@ import in.rbihub.lending.dto.LoanDto;
 import in.rbihub.lending.repository.LoanApplicationRecord;
 import in.rbihub.lending.repository.LoanApplicationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -43,6 +44,7 @@ public class LoanApplicationService {
         this.repository = repository;
     }
 
+    @Transactional
     public Decision evaluate(LoanApplicationRequest request) {
         Decision decision = decide(request);
         repository.save(LoanApplicationRecord.from(request, decision, Instant.now()));
