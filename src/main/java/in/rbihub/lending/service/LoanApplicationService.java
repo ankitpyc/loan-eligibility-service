@@ -9,6 +9,8 @@ import in.rbihub.lending.dto.LoanApplicationRequest;
 import in.rbihub.lending.dto.LoanDto;
 import in.rbihub.lending.repository.LoanApplicationRecord;
 import in.rbihub.lending.repository.LoanApplicationRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,8 @@ import java.util.UUID;
 
 @Service
 public class LoanApplicationService {
+
+    private static final Logger log = LoggerFactory.getLogger(LoanApplicationService.class);
 
     private final RiskBandClassifier riskBandClassifier;
     private final InterestRateCalculator interestRateCalculator;
@@ -48,6 +52,10 @@ public class LoanApplicationService {
     public Decision evaluate(LoanApplicationRequest request) {
         Decision decision = decide(request);
         repository.save(LoanApplicationRecord.from(request, decision, Instant.now()));
+        log.info("Application {} -> {}{}",
+                decision.applicationId(),
+                decision.status(),
+                decision.rejectionReasons().isEmpty() ? "" : " " + decision.rejectionReasons());
         return decision;
     }
 

@@ -2,11 +2,10 @@
 
 Spring Boot service that evaluates loan applications and returns a single offer at the requested tenure. Every decision (approved or rejected) lands in an in-memory H2 audit table.
 
-Built against the RBI Innovation Hub take-home brief.
 
 ## Requirements
 
-Java 21. The Gradle wrapper handles everything else.
+Java 21. 
 
 ## Run
 
